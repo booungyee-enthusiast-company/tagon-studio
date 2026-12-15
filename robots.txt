@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://booungyee-enthusiast-company.github.io/tagon-studio/sitemap.xml
