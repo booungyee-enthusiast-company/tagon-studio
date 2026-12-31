@@ -490,9 +490,22 @@ main>header .home-art {display:none}
 <div class="controls site-tools">
   <button id="sound" type="button" aria-pressed="false">키보드 소리 꺼짐</button>
   <label class="saver-mode-control">화면보호기 <select id="militarySaverMode" aria-label="화면보호기 테마"><option value="off">끄기</option><option value="barracks" selected>군용 컴퓨터</option></select></label>
+  <button id="openSaverSettings" type="button" aria-haspopup="dialog" aria-controls="saverSettings">화면보호기 설정실</button>
   <button id="openPrivacy" aria-haspopup="dialog">개인정보 처리방침</button>
   <button id="siteGoogleLogin">Google 로그인</button>
 </div>
+<dialog id="saverSettings" class="privacy-dialog saver-settings-dialog" aria-labelledby="saverSettingsHeading">
+  <h2 id="saverSettingsHeading">화면보호기 설정실</h2>
+  <p>대기 시간을 정하고, 화면보호기에서 먼저 보여줄 포스터를 골라봐.</p>
+  <div class="saver-settings-row">
+    <label for="saverDelay">화면보호기 시작</label>
+    <select id="saverDelay"><option value="10">10초 뒤</option><option value="20">20초 뒤</option><option value="30" selected>30초 뒤</option><option value="60">1분 뒤</option><option value="120">2분 뒤</option></select>
+  </div>
+  <fieldset class="saver-poster-picker"><legend>첫 포스터 선택</legend><div id="saverPosterChoices" class="saver-poster-grid"></div></fieldset>
+  <label class="saver-rotate-setting"><input id="saverRotateAll" type="checkbox" checked> 이후에는 포스터를 순서대로 바꾸기</label>
+  <p id="saverPreviewCaption" class="saver-preview-caption" aria-live="polite"></p>
+  <div class="controls"><button id="saveSaverSettings" class="primary" type="button">설정 저장</button><button id="closeSaverSettings" type="button">닫기</button></div>
+</dialog>
 <dialog id="profileDialog" class="privacy-dialog" aria-labelledby="profileHeading">
   <h2 id="profileHeading">닉네임 정하기</h2>
   <div id="profileCard" hidden>
@@ -4487,6 +4500,20 @@ for (const link of document.querySelectorAll('a.board-paper, a.board-badge')) {
 .boo-salute:active{transform:translateY(1px)}
 /* The military poster is shown only while the military screensaver mode is selected. */
 .saver-mode-control{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.saver-settings-dialog{width:min(760px,calc(100vw - 28px));max-height:min(88vh,900px);overflow:auto}
+.saver-settings-dialog>p{color:var(--muted);margin:.25rem 0 1rem}
+.saver-settings-row{display:flex;align-items:center;gap:12px;margin:14px 0 18px}
+.saver-settings-row select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:inherit}
+.saver-poster-picker{margin:0;padding:12px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.saver-poster-picker legend{padding:0 8px;font-weight:700}
+.saver-poster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.saver-poster-choice{display:grid;gap:6px;text-align:left;padding:7px;border:2px solid transparent;border-radius:11px;background:var(--panel);color:inherit;cursor:pointer}
+.saver-poster-choice[aria-pressed="true"]{border-color:var(--accent,#8cce6a);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#8cce6a) 22%,transparent)}
+.saver-poster-choice img{width:100%;aspect-ratio:210/297;object-fit:cover;border-radius:6px;background:#111}
+.saver-poster-choice span{font-size:.84rem;line-height:1.25}
+.saver-rotate-setting{display:flex;align-items:center;gap:9px;margin:16px 2px}
+.saver-preview-caption{min-height:1.4em;margin:8px 0;color:var(--muted);font-size:.9rem}
+@media(max-width:560px){.saver-poster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.saver-settings-row{align-items:flex-start;flex-direction:column}}
 #militaryScreensaver[hidden]{display:none!important}
 #militaryScreensaver{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;overflow:hidden;padding:clamp(14px,3vw,48px);background:#07100bdc;backdrop-filter:blur(2px);color:#eef0e5;cursor:pointer}
 #militaryScreensaver::before{content:"";position:absolute;inset:-30%;pointer-events:none;background:repeating-linear-gradient(0deg,#fff0 0 3px,#e9f3d508 3px 4px);animation:saver-scan 8s linear infinite}
@@ -4554,5 +4581,30 @@ function showEntryLight(){
 
 <div id="militaryScreensaver" hidden role="button" tabindex="-1" aria-label="화면 보호기. 클릭하거나 아무 키나 누르면 돌아갑니다."><div class="screensaver-wall" aria-hidden="true"></div><figure class="screensaver-poster"><img src="./military-security-01-02.png" alt="1·2월 포스터: 화면 잠금과 정보보호"></figure><div class="screensaver-status">아무 키나 누르거나 클릭하면 돌아갑니다</div></div>
 <script>
-(()=>{const mode=document.getElementById('militarySaverMode'),saver=document.getElementById('militaryScreensaver'),poster=saver?.querySelector('.screensaver-poster'),image=poster?.querySelector('img');if(!mode||!saver||!poster||!image)return;const slides=[{src:'./military-security-01-02.png',alt:'1·2월 포스터: 화면 잠금과 정보보호'},{src:'./military-security-03-04.png',alt:'3·4월 포스터: 카메라 잠금 확인과 부대 내 무단 촬영 금지'},{src:'./military-security-05-06.png',alt:'5·6월 포스터: USB와 통신 저장매체 확인'},{src:'./military-security-07-08.png',alt:'7·8월 포스터: 부대 사진 촬영과 군차량 촬영 전 허가 확인'},{src:'./military-security-09-12.png',alt:'9·12월 포스터: 통신보안과 인증정보 보호'},{src:'./military-security-sns.png',alt:'SNS 게시 전 부대 정보 노출을 점검하는 포스터'}];const effects=['saver-fade','saver-slide','saver-zoom','saver-wipe','saver-tear','saver-shutter'];let idle=0,cycle=0,last=-1;try{mode.value=localStorage.getItem('tagon-saver-mode-v2')||'barracks'}catch{mode.value='barracks'}function selected(){return mode.value==='barracks'}function clear(){clearTimeout(idle);clearInterval(cycle)}function paint(){let next;if(last<0){const m=new Date().getMonth()+1;next=m<=2?0:m<=4?1:m<=6?2:m<=8?3:4}else{next=Math.floor(Math.random()*slides.length);if(slides.length>1)while(next===last)next=Math.floor(Math.random()*slides.length)}last=next;image.src=slides[next].src;image.alt=slides[next].alt;poster.classList.remove(...effects);void poster.offsetWidth;poster.classList.add(effects[Math.floor(Math.random()*effects.length)])}function wake(){if(!saver.hidden){saver.hidden=true;poster.classList.remove(...effects)}clear();if(selected()&&!document.hidden)idle=setTimeout(()=>{if(!selected())return;saver.hidden=false;paint();cycle=setInterval(paint,7200)},30000)}mode.addEventListener('change',()=>{try{localStorage.setItem('tagon-saver-mode-v2',mode.value)}catch{}wake()});['pointerdown','pointermove','keydown','touchstart','wheel'].forEach(type=>window.addEventListener(type,wake,{passive:true}));document.addEventListener('visibilitychange',wake);saver.addEventListener('click',wake);wake()})();
+(()=>{
+  const mode=document.getElementById('militarySaverMode'),saver=document.getElementById('militaryScreensaver'),poster=saver?.querySelector('.screensaver-poster'),image=poster?.querySelector('img');
+  const dialog=document.getElementById('saverSettings'),open=document.getElementById('openSaverSettings'),close=document.getElementById('closeSaverSettings'),save=document.getElementById('saveSaverSettings'),delaySelect=document.getElementById('saverDelay'),rotateToggle=document.getElementById('saverRotateAll'),choices=document.getElementById('saverPosterChoices'),caption=document.getElementById('saverPreviewCaption');
+  if(!mode||!saver||!poster||!image)return;
+  const slides=[
+    {src:'./military-security-01-02.png',alt:'1·2월 포스터: 화면 잠금과 정보보호',label:'1·2월 · 화면 잠금'},
+    {src:'./military-security-03-04.png',alt:'3·4월 포스터: 카메라 잠금 확인과 부대 내 무단 촬영 금지',label:'3·4월 · 카메라 보안'},
+    {src:'./military-security-05-06.png',alt:'5·6월 포스터: USB와 통신 저장매체 확인',label:'5·6월 · USB·저장매체'},
+    {src:'./military-security-07-08.png',alt:'7·8월 포스터: 부대 사진 촬영과 군차량 촬영 전 허가 확인',label:'7·8월 · 촬영 보안'},
+    {src:'./military-security-09-12.png',alt:'9·12월 포스터: 통신보안과 인증정보 보호',label:'9·12월 · 통신 보안'},
+    {src:'./military-security-sns.png',alt:'SNS 게시 전 부대 정보 노출을 점검하는 포스터',label:'SNS · 게시 전 점검'}
+  ];
+  const effects=['saver-fade','saver-slide','saver-zoom','saver-wipe','saver-tear','saver-shutter'];
+  let idle=0,cycle=0,last=-1,settings={delay:30,start:0,rotate:true};
+  try{mode.value=localStorage.getItem('tagon-saver-mode-v2')||'barracks';const stored=JSON.parse(localStorage.getItem('tagon-saver-settings-v1')||'{}');settings={...settings,...stored};settings.delay=[10,20,30,60,120].includes(Number(settings.delay))?Number(settings.delay):30;settings.start=Math.max(0,Math.min(slides.length-1,Number(settings.start)||0));settings.rotate=settings.rotate!==false}catch{mode.value='barracks'}
+  function selected(){return mode.value==='barracks'}
+  function clear(){clearTimeout(idle);clearInterval(cycle)}
+  function renderChoices(){if(!choices)return;choices.replaceChildren();slides.forEach((slide,index)=>{const button=document.createElement('button');button.type='button';button.className='saver-poster-choice';button.setAttribute('aria-pressed',String(index===settings.start));button.setAttribute('aria-label',`첫 포스터: ${slide.label}`);const thumb=document.createElement('img');thumb.src=slide.src;thumb.alt='';thumb.loading='lazy';const label=document.createElement('span');label.textContent=slide.label;button.append(thumb,label);button.addEventListener('click',()=>{settings.start=index;renderChoices();if(caption)caption.textContent=`선택됨: ${slide.label}`});choices.append(button)})}
+  function paint(){let next;if(last<0)next=settings.start;else if(!settings.rotate)next=settings.start;else{next=Math.floor(Math.random()*slides.length);if(slides.length>1)while(next===last)next=Math.floor(Math.random()*slides.length)}last=next;image.src=slides[next].src;image.alt=slides[next].alt;poster.classList.remove(...effects);void poster.offsetWidth;poster.classList.add(effects[Math.floor(Math.random()*effects.length)])}
+  function wake(){if(!saver.hidden){saver.hidden=true;poster.classList.remove(...effects)}clear();if(selected()&&!document.hidden)idle=setTimeout(()=>{if(!selected())return;saver.hidden=false;paint();cycle=setInterval(paint,7200)},settings.delay*1000)}
+  function openSettings(){if(!dialog)return;delaySelect.value=String(settings.delay);rotateToggle.checked=settings.rotate;renderChoices();if(caption)caption.textContent=`현재 첫 포스터: ${slides[settings.start].label}`;dialog.showModal()}
+  open?.addEventListener('click',openSettings);close?.addEventListener('click',()=>dialog.close());dialog?.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+  save?.addEventListener('click',()=>{settings.delay=Number(delaySelect.value)||30;settings.rotate=rotateToggle.checked;try{localStorage.setItem('tagon-saver-settings-v1',JSON.stringify(settings))}catch{}last=-1;dialog.close();wake()});
+  mode.addEventListener('change',()=>{try{localStorage.setItem('tagon-saver-mode-v2',mode.value)}catch{}wake()});
+  ['pointerdown','pointermove','keydown','touchstart','wheel'].forEach(type=>window.addEventListener(type,wake,{passive:true}));document.addEventListener('visibilitychange',wake);saver.addEventListener('click',wake);wake()
+})();
 </script>
