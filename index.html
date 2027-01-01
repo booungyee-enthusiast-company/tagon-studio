@@ -489,6 +489,7 @@ main>header .home-art {display:none}
 </nav>
 <div class="controls site-tools">
   <button id="sound" type="button" aria-pressed="false">키보드 소리 꺼짐</button>
+  <label class="screen-theme-control">화면 테마 <select id="screenTheme" aria-label="화면 테마"><option value="apple2">Apple II · 녹색 터미널</option><option value="dos386">386 컴퓨터 · DOS</option><option value="typewriter">타자기 · 종이</option><option value="barracks">군 생활관 · 보안 화면</option><option value="classic">기본 타건실</option></select></label>
   <label class="saver-mode-control">화면보호기 <select id="militarySaverMode" aria-label="화면보호기 테마"><option value="off">끄기</option><option value="barracks" selected>군용 컴퓨터</option></select></label>
   <button id="openSaverSettings" type="button" aria-haspopup="dialog" aria-controls="saverSettings">화면보호기 설정실</button>
   <button id="openPrivacy" aria-haspopup="dialog">개인정보 처리방침</button>
@@ -4499,7 +4500,30 @@ for (const link of document.querySelectorAll('a.board-paper, a.board-badge')) {
 .boo-salute:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .boo-salute:active{transform:translateY(1px)}
 /* The military poster is shown only while the military screensaver mode is selected. */
+.screen-theme-control{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .saver-mode-control{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.screen-theme-control select{max-width:min(250px,55vw)}
+:root[data-screen-theme="apple2"]{color-scheme:dark;--bg:#09170d;--panel:#10251a;--field:#020a05;--reading:#020b05;--line:#477b54;--ink:#a5ff9d;--muted:#79bc7d;--accent:#8dff8c;--on-accent:#071509;--link:#b4ffac;--scrim:#061009ef;--key-stage:#07140b}
+:root[data-screen-theme="apple2"] body{background:radial-gradient(ellipse at 50% 0,#173c23 0,#09170d 48%,#050b07 100%);font-family:"Cascadia Mono","Lucida Console",monospace}
+:root[data-screen-theme="apple2"] main>header{border-color:#31593a}
+:root[data-screen-theme="apple2"] #typing{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#102519,#07150b);border-color:#5a9561;box-shadow:0 0 0 1px #020805,0 0 35px #37c65322,inset 0 0 30px #0008}
+:root[data-screen-theme="apple2"] #typing::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#8dff8c09 3px 4px)}
+:root[data-screen-theme="apple2"] #typing .paper,:root[data-screen-theme="apple2"] #typing textarea{font-family:"Cascadia Mono","Lucida Console",monospace;background:#010804;color:#9bff94;border-color:#367145;box-shadow:inset 0 0 18px #000}
+:root[data-screen-theme="apple2"] #typing .paper .ok{color:#baff98}
+:root[data-screen-theme="apple2"] #typing .paper .wrong{color:#ff927f}
+:root[data-screen-theme="dos386"]{color-scheme:dark;--bg:#1c2430;--panel:#283341;--field:#0c121b;--reading:#080d14;--line:#70849a;--ink:#d8e2ed;--muted:#a7b8c8;--accent:#d2d7db;--on-accent:#16202c;--link:#a5d4ff;--scrim:#09101aee;--key-stage:#151e2a}
+:root[data-screen-theme="dos386"] body{background:linear-gradient(135deg,#171f2b,#283442 54%,#111822);font-family:"Lucida Console",Consolas,monospace}
+:root[data-screen-theme="dos386"] #typing{background:#111924;border-color:#7e91a2;box-shadow:inset 0 0 0 5px #384553,0 15px 45px #0007}
+:root[data-screen-theme="dos386"] #typing .paper,:root[data-screen-theme="dos386"] #typing textarea{background:#070b11;color:#d5e6f5;border-color:#8094a5;font-family:"Lucida Console",Consolas,monospace}
+:root[data-screen-theme="dos386"] #typing .paper .ok{color:#b9e2ff}
+:root[data-screen-theme="typewriter"]{color-scheme:light;--bg:#e7d7b8;--panel:#f5ecd7;--field:#fff9e9;--reading:#ded1b3;--line:#ad9670;--ink:#30291f;--muted:#6f604b;--accent:#9e4f2e;--on-accent:#fff8ed;--link:#723b26;--scrim:#3c2a19dd;--key-stage:#dac6a2}
+:root[data-screen-theme="typewriter"] body{background:radial-gradient(ellipse at 50% 0,#fff2d6,#d8c29a 80%);color:var(--ink)}
+:root[data-screen-theme="typewriter"] #typing{background:#f7efdc;border-color:#ad9670;box-shadow:0 12px 32px #72592d28}
+:root[data-screen-theme="typewriter"] #typing .paper{max-height:330px;background:#e7dcc1;color:#504534;font-family:Georgia,"Batang",serif}
+:root[data-screen-theme="typewriter"] #typing textarea{min-height:320px;background:#fffaf0;color:#30291f;border:1px solid #cfbb91;font-family:Georgia,"Batang",serif;font-size:clamp(18px,2.5vw,25px);line-height:2}
+:root[data-screen-theme="typewriter"] button,:root[data-screen-theme="typewriter"] select,:root[data-screen-theme="typewriter"] input{color:var(--ink);background:#f9f0dc;border-color:#ad9670}
+:root[data-screen-theme="barracks"]{color-scheme:dark;--bg:#202a22;--panel:#2b382e;--field:#151d17;--reading:#18221a;--line:#687965;--ink:#e0e5d5;--muted:#b4c0ad;--accent:#9fb875;--on-accent:#172114;--link:#c8dfa0;--scrim:#111a13e8;--key-stage:#202b22}
+.screen-theme-control,.saver-mode-control{font-size:.92rem}
 .saver-settings-dialog{width:min(760px,calc(100vw - 28px));max-height:min(88vh,900px);overflow:auto}
 .saver-settings-dialog>p{color:var(--muted);margin:.25rem 0 1rem}
 .saver-settings-row{display:flex;align-items:center;gap:12px;margin:14px 0 18px}
@@ -4576,6 +4600,18 @@ function showEntryLight(){
   const timeout=setTimeout(entered,45000);
   skip.onclick=entered;gate.addEventListener('cancel',entered);window.addEventListener('message',onMessage);
   frame.src='./news.html?entry=home';gate.append(frame,skip);document.body.append(gate);gate.showModal();
+})();
+</script>
+
+<script>
+(()=>{
+  const select=document.getElementById('screenTheme');
+  if(!select)return;
+  const allowed=new Set(['apple2','dos386','typewriter','barracks','classic']);
+  let saved='apple2';
+  try{const value=localStorage.getItem('tagon-screen-theme-v1');if(allowed.has(value))saved=value}catch{}
+  function apply(){const value=allowed.has(select.value)?select.value:'apple2';document.documentElement.dataset.screenTheme=value;select.value=value;try{localStorage.setItem('tagon-screen-theme-v1',value)}catch{}}
+  select.value=saved;apply();select.addEventListener('change',apply);
 })();
 </script>
 
