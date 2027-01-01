@@ -490,6 +490,7 @@ main>header .home-art {display:none}
 <div class="controls site-tools">
   <button id="sound" type="button" aria-pressed="false">키보드 소리 꺼짐</button>
   <label class="screen-theme-control">화면 테마 <select id="screenTheme" aria-label="화면 테마"><option value="apple2">Apple II · 녹색 터미널</option><option value="dos386">386 컴퓨터 · DOS</option><option value="typewriter">타자기 · 종이</option><option value="barracks">군 생활관 · 보안 화면</option><option value="classic">기본 타건실</option></select></label>
+  <button id="typingFullscreen" type="button" aria-pressed="false">전체 화면</button>
   <label class="saver-mode-control">화면보호기 <select id="militarySaverMode" aria-label="화면보호기 테마"><option value="off">끄기</option><option value="barracks" selected>군용 컴퓨터</option></select></label>
   <button id="openSaverSettings" type="button" aria-haspopup="dialog" aria-controls="saverSettings">화면보호기 설정실</button>
   <button id="openPrivacy" aria-haspopup="dialog">개인정보 처리방침</button>
@@ -4499,6 +4500,16 @@ for (const link of document.querySelectorAll('a.board-paper, a.board-badge')) {
 .creator-name-tapes .boo-salute{display:inline-flex;background:transparent;border:0;padding:0;cursor:pointer;border-radius:2px}
 .boo-salute:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .boo-salute:active{transform:translateY(1px)}
+#typing.fullscreen-mode{position:fixed;inset:0;z-index:2147483000;box-sizing:border-box;width:100vw;max-width:none;height:100vh;height:100dvh;overflow:auto;margin:0;border-radius:0;padding:clamp(14px,2.5vw,42px);display:flex;flex-direction:column}
+#typing.fullscreen-mode .retro-screen{flex:1;min-height:0;width:min(100%,1660px);margin:clamp(12px,2vh,28px) auto}
+#typing.fullscreen-mode .retro-screen #prompt{max-height:32vh;overflow:auto}
+#typing.fullscreen-mode .retro-screen #entry{min-height:24vh}
+#typing.fullscreen-mode #typingFullscreen{position:fixed;right:18px;top:14px;z-index:2}
+:root[data-screen-theme="typewriter"] #typing.fullscreen-mode{background:radial-gradient(ellipse at 50% 22%,#f1c58f,#d99d63 72%);color:#30281d}
+:root[data-screen-theme="typewriter"] #typing.fullscreen-mode .retro-screen{width:min(94vw,1450px);height:58vh;flex:none;background:linear-gradient(100deg,#fffdf7,#f4f2eb 50%,#fffdf7);box-shadow:0 10px 24px #4b301d2b,0 0 0 1px #d8d4c9}
+:root[data-screen-theme="typewriter"] #typing.fullscreen-mode .retro-screen #prompt{max-height:22vh;background:transparent}
+:root[data-screen-theme="typewriter"] #typing.fullscreen-mode .retro-screen #entry{height:25vh;min-height:180px;background:transparent}
+@media(max-width:700px){#typing.fullscreen-mode{padding:12px}#typing.fullscreen-mode .retro-screen{margin:8px auto}#typing.fullscreen-mode .retro-screen #entry{min-height:18vh}:root[data-screen-theme="typewriter"] #typing.fullscreen-mode .retro-screen{width:96vw;height:62vh}}
 /* The military poster is shown only while the military screensaver mode is selected. */
 .screen-theme-control{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .saver-mode-control{display:flex;align-items:center;gap:8px;color:var(--muted)}
@@ -4612,6 +4623,25 @@ function showEntryLight(){
   try{const value=localStorage.getItem('tagon-screen-theme-v1');if(allowed.has(value))saved=value}catch{}
   function apply(){const value=allowed.has(select.value)?select.value:'apple2';document.documentElement.dataset.screenTheme=value;select.value=value;try{localStorage.setItem('tagon-screen-theme-v1',value)}catch{}}
   select.value=saved;apply();select.addEventListener('change',apply);
+})();
+</script>
+<script>
+(()=>{
+  const section=document.getElementById('typing'),button=document.getElementById('typingFullscreen');
+  if(!section||!button)return;
+  function setActive(active){
+    section.classList.toggle('fullscreen-mode',active);
+    button.setAttribute('aria-pressed',String(active));
+    button.textContent=active?'전체 화면 종료 · Esc':'전체 화면';
+  }
+  button.addEventListener('click',async()=>{
+    const active=!section.classList.contains('fullscreen-mode');
+    setActive(active);
+    if(active&&section.requestFullscreen&&!document.fullscreenElement){try{await section.requestFullscreen()}catch{}}
+    else if(!active&&document.fullscreenElement&&document.exitFullscreen){try{await document.exitFullscreen()}catch{}}
+  });
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&section.classList.contains('fullscreen-mode'))setActive(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&section.classList.contains('fullscreen-mode'))setActive(false)});
 })();
 </script>
 
